@@ -29,6 +29,10 @@ Parameters:
     Description: Política administrada adicional (opcional), para lo que el servicio necesite fuera del prefijo.
 
 Conditions:
+  # Mantener el comportamiento de los demás repositorios al reaplicar sus stacks.
+  SinLecturaGlobalSSM: !Or
+    - !Equals [!Ref Repo, 'GonzaloAfa/trabajaenlatam_org']
+    - !Equals [!Ref Repo, 'GonzaloAfa/synthia']
   ConExtra: !Not [!Equals [!Ref PoliticaExtraArn, '']]
   ConEntorno: !Not [!Equals [!Ref Entorno, '']]
 
@@ -134,8 +138,8 @@ Resources:
               - Sid: Lectura
                 Effect: Allow
                 Action:
-                  - ssm:GetParameter
-                  - ssm:GetParameters
+                  - !If [SinLecturaGlobalSSM, !Ref 'AWS::NoValue', 'ssm:GetParameter']
+                  - !If [SinLecturaGlobalSSM, !Ref 'AWS::NoValue', 'ssm:GetParameters']
                   - acm:ListCertificates
                   - acm:DescribeCertificate
                   - events:DescribeRule
