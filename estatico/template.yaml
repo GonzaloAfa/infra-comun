@@ -128,6 +128,8 @@ Resources:
           }
           function handler(event) {
             var r = event.request;
+            // `//otro.com/x` en un `location` manda a otro sitio: se deja una sola barra al inicio.
+            r.uri = r.uri.replace(/^[\/\\]+/, '/');
             var host = r.headers.host ? r.headers.host.value : '';
             var ultimo = r.uri.split('/').pop();
             var sinBarra = r.uri.charAt(r.uri.length - 1) !== '/' && ultimo.indexOf('.') === -1;
